@@ -106,6 +106,8 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
           const dayStamps = habit.stamps[dateStr] || Array(habit.frequency).fill(false);
           const isTodayVal = dateStr === todayStr;
           const isDone = isFullyCompleted(habit, dateStr);
+          const isActive = !habit.limitedPeriod || 
+            (!!habit.startDate && !!habit.endDate && dateStr >= habit.startDate && dateStr <= habit.endDate);
 
           return (
             <div 
@@ -115,7 +117,8 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                 ...styles.dayCard,
                 borderColor: isTodayVal ? 'var(--border-focus)' : undefined,
                 boxShadow: isTodayVal ? '0 8px 20px rgba(0, 0, 0, 0.15)' : undefined,
-                background: isTodayVal ? 'var(--bg-today-active)' : undefined
+                background: isTodayVal ? 'var(--bg-today-active)' : undefined,
+                opacity: isActive ? undefined : 0.5
               }}
             >
               {/* Card Day Header */}
@@ -138,7 +141,9 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
 
               {/* Status Badge */}
               <div style={styles.statusRow}>
-                {isDone ? (
+                {!isActive ? (
+                  <span style={{ ...styles.statusText, color: 'var(--text-muted)' }}>Not scheduled</span>
+                ) : isDone ? (
                   <span style={{...styles.statusText, color: 'var(--theme-color)'}}>Complete</span>
                 ) : (
                   <span style={styles.statusText}>
@@ -164,9 +169,12 @@ export const WeeklyView: React.FC<WeeklyViewProps> = ({
                         '--stamp-rotation': `${rotation}deg`,
                         height: '60px',
                         width: '100%',
-                        borderRadius: '10px'
+                        borderRadius: '10px',
+                        opacity: isActive ? undefined : 0.05,
+                        cursor: isActive ? 'pointer' : 'default',
+                        pointerEvents: isActive ? 'auto' : 'none'
                       } as React.CSSProperties}
-                      onClick={() => handleStampClick(dateStr, idx, isStamped)}
+                      onClick={isActive ? () => handleStampClick(dateStr, idx, isStamped) : undefined}
                     >
                       <div className="stamp-inner">
                         <svg viewBox="0 0 24 24" className="stamp-svg" style={{width: '65%', height: '65%'}}>

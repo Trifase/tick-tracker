@@ -39,6 +39,13 @@ export function calculateHabitStats(habit: Habit): HabitStats {
   yesterday.setDate(today.getDate() - 1);
   const yesterdayStr = getLocalYYYYMMDD(yesterday);
 
+  // Helper to check if habit was active on a date string
+  const isActiveOn = (dateStr: string) => {
+    if (!habit.limitedPeriod) return true;
+    if (!habit.startDate || !habit.endDate) return true;
+    return dateStr >= habit.startDate && dateStr <= habit.endDate;
+  };
+
   // 1. Calculate Current Streak
   let currentStreak = 0;
   let checkDate = new Date();
@@ -47,22 +54,22 @@ export function calculateHabitStats(habit: Habit): HabitStats {
   const todayCompleted = isFullyCompleted(habit, todayStr);
   const yesterdayCompleted = isFullyCompleted(habit, yesterdayStr);
 
-  if (todayCompleted) {
+  if (todayCompleted && isActiveOn(todayStr)) {
     currentStreak = 1;
     // Walk backward from yesterday
     checkDate.setDate(today.getDate() - 1);
     checkStr = getLocalYYYYMMDD(checkDate);
-    while (isFullyCompleted(habit, checkStr)) {
+    while (isActiveOn(checkStr) && isFullyCompleted(habit, checkStr)) {
       currentStreak++;
       checkDate.setDate(checkDate.getDate() - 1);
       checkStr = getLocalYYYYMMDD(checkDate);
     }
-  } else if (yesterdayCompleted) {
+  } else if (yesterdayCompleted && isActiveOn(yesterdayStr)) {
     currentStreak = 1;
     // Walk backward from day before yesterday
     checkDate.setDate(today.getDate() - 2);
     checkStr = getLocalYYYYMMDD(checkDate);
-    while (isFullyCompleted(habit, checkStr)) {
+    while (isActiveOn(checkStr) && isFullyCompleted(habit, checkStr)) {
       currentStreak++;
       checkDate.setDate(checkDate.getDate() - 1);
       checkStr = getLocalYYYYMMDD(checkDate);
@@ -70,29 +77,41 @@ export function calculateHabitStats(habit: Habit): HabitStats {
   }
 
   // 2. Calculate Max Streak
-  // Find oldest date we care about: either createdAt or 365 days ago, whichever is newer
   const createdDate = new Date(habit.createdAt);
-  const startDate = new Date(Math.max(createdDate.getTime(), today.getTime() - 365 * 24 * 60 * 60 * 1000));
+  let startDate = new Date(Math.max(createdDate.getTime(), today.getTime() - 365 * 24 * 60 * 60 * 1000));
+  if (habit.limitedPeriod && habit.startDate) {
+    const limitStart = new Date(habit.startDate);
+    if (limitStart > startDate) {
+      startDate = limitStart;
+    }
+  }
   
   let maxStreak = 0;
   let runningStreak = 0;
   
   const walkDate = new Date(startDate);
-  const endCheckDate = new Date(today); // We check up to today
+  let endCheckDate = new Date(today); // We check up to today
+  if (habit.limitedPeriod && habit.endDate) {
+    const limitEnd = new Date(habit.endDate);
+    if (limitEnd < endCheckDate) {
+      endCheckDate = limitEnd;
+    }
+  }
   
   while (walkDate <= endCheckDate) {
     const walkStr = getLocalYYYYMMDD(walkDate);
     const completed = isFullyCompleted(habit, walkStr);
+    const active = isActiveOn(walkStr);
     
-    if (completed) {
+    if (active && completed) {
       runningStreak++;
       if (runningStreak > maxStreak) {
         maxStreak = runningStreak;
       }
-    } else {
+    } else if (active) {
       // If it's today and not completed yet, don't break the streak calculation for max streak yet
       if (walkStr === todayStr) {
-        // Just let it be, the max streak is what it was
+        // Just let it be
       } else {
         runningStreak = 0;
       }
@@ -102,24 +121,42 @@ export function calculateHabitStats(habit: Habit): HabitStats {
   }
 
   // 3. Calculate Completion Rate
-  // Calculate total stamps placed
   let totalStamps = 0;
-  Object.values(habit.stamps).forEach(arr => {
-    totalStamps += arr.filter(s => s === true).length;
+  Object.entries(habit.stamps).forEach(([dateStr, arr]) => {
+    if (isActiveOn(dateStr)) {
+      totalStamps += arr.filter(s => s === true).length;
+    }
   });
 
-  // Calculate expected stamps since creation
-  // We calculate days from creation to today
-  const diffTime = Math.abs(today.getTime() - createdDate.getTime());
-  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1; // At least 1 day
-  const expectedStamps = diffDays * habit.frequency;
+  // Calculate expected stamps in the tracking window
+  let trackingStart = createdDate;
+  if (habit.limitedPeriod && habit.startDate) {
+    const habitStart = new Date(habit.startDate);
+    if (habitStart > trackingStart) {
+      trackingStart = habitStart;
+    }
+  }
 
+  let trackingEnd = new Date(today);
+  if (habit.limitedPeriod && habit.endDate) {
+    const habitEnd = new Date(habit.endDate);
+    if (habitEnd < trackingEnd) {
+      trackingEnd = habitEnd;
+    }
+  }
+
+  let diffDays = 1;
+  if (trackingEnd >= trackingStart) {
+    const diffTime = Math.abs(trackingEnd.getTime() - trackingStart.getTime());
+    diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) || 1;
+  }
+  const expectedStamps = diffDays * habit.frequency;
   const completionRate = expectedStamps > 0 ? Math.round((totalStamps / expectedStamps) * 100) : 0;
 
   return {
     currentStreak,
     maxStreak,
-    completionRate: Math.min(completionRate, 100), // Cap at 100% just in case of timezone overlap
+    completionRate: Math.min(completionRate, 100),
     totalStamps,
     expectedStamps
   };

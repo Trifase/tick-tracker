@@ -187,24 +187,30 @@ export const YearlyView: React.FC<YearlyViewProps> = ({
                       }
 
                       const isTodayVal = dateStr === getLocalYYYYMMDD(today);
+                      const isActive = !habit.limitedPeriod || 
+                        (!!habit.startDate && !!habit.endDate && dateStr >= habit.startDate && dateStr <= habit.endDate);
 
                       return (
                         <div
                           key={rowIdx}
-                          onClick={() => handleCellClick(day)}
+                          onClick={isActive ? () => handleCellClick(day) : undefined}
                           className="tooltip-trigger"
                           style={{
                             ...styles.cell,
-                            backgroundColor: completedCount > 0 ? `var(--theme-color)` : 'rgba(255,255,255,0.03)',
-                            opacity: completedCount > 0 ? cellOpacity : undefined,
-                            border: isTodayVal ? '1px solid var(--text-primary)' : '1px solid var(--border-color)',
-                            cursor: 'pointer'
+                            backgroundColor: !isActive ? 'rgba(0,0,0,0.05)' : (completedCount > 0 ? `var(--theme-color)` : 'rgba(255,255,255,0.03)'),
+                            opacity: !isActive ? undefined : (completedCount > 0 ? cellOpacity : undefined),
+                            border: !isActive ? 'none' : (isTodayVal ? '1px solid var(--text-primary)' : '1px solid var(--border-color)'),
+                            cursor: isActive ? 'pointer' : 'default'
                           }}
                         >
                           {/* Tooltip */}
                           <div className="tooltip">
                             <div style={{fontWeight: 600}}>{day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                            <div>Completed: {completedCount}/{habit.frequency}</div>
+                            {!isActive ? (
+                              <div>Not scheduled</div>
+                            ) : (
+                              <div>Completed: {completedCount}/{habit.frequency}</div>
+                            )}
                           </div>
                         </div>
                       );

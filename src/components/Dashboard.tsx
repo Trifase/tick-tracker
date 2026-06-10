@@ -27,6 +27,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const today = new Date();
   const todayStr = getLocalYYYYMMDD(today);
 
+  // Helper to check if a habit is active on a specific date
+  const isHabitActiveOnDate = (habit: Habit, dateStr: string) => {
+    if (!habit.limitedPeriod) return true;
+    if (!habit.startDate || !habit.endDate) return true;
+    return dateStr >= habit.startDate && dateStr <= habit.endDate;
+  };
+
   // Helper to render stamp icons
   const getStampIconSVG = (key: string) => {
     const found = ICONS.find(ico => ico.key === key);
@@ -35,41 +42,46 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   // Stats
   const totalHabits = habits.length;
-  const stampsToday = habits.reduce((acc, h) => {
+  const activeHabitsToday = habits.filter(h => isHabitActiveOnDate(h, todayStr));
+  const stampsToday = activeHabitsToday.reduce((acc, h) => {
     const list = h.stamps[todayStr] || [];
     return acc + list.filter(Boolean).length;
   }, 0);
-  const maxStampsPossibleToday = habits.reduce((acc, h) => acc + h.frequency, 0);
+  const maxStampsPossibleToday = activeHabitsToday.reduce((acc, h) => acc + h.frequency, 0);
 
   // Calculate perfect days streak
   const calculatePerfectDaysStreak = (): { current: number; max: number } => {
     if (habits.length === 0) return { current: 0, max: 0 };
     
+    const isDayPerfect = (dateStr: string): boolean => {
+      const activeOnDay = habits.filter(h => isHabitActiveOnDate(h, dateStr));
+      if (activeOnDay.length === 0) return false;
+      return activeOnDay.every(h => isFullyCompleted(h, dateStr));
+    };
+
     let current = 0;
     let max = 0;
     let running = 0;
     
     const checkDate = new Date();
     const todayFormatted = getLocalYYYYMMDD(checkDate);
-    const isTodayPerfect = habits.every(h => isFullyCompleted(h, todayFormatted));
     
     const walk = new Date();
     const yest = new Date();
     yest.setDate(checkDate.getDate() - 1);
     const yesterdayFormatted = getLocalYYYYMMDD(yest);
-    const isYestPerfect = habits.every(h => isFullyCompleted(h, yesterdayFormatted));
 
-    if (isTodayPerfect) {
+    if (isDayPerfect(todayFormatted)) {
       current = 1;
       walk.setDate(checkDate.getDate() - 1);
-      while (habits.every(h => isFullyCompleted(h, getLocalYYYYMMDD(walk)))) {
+      while (isDayPerfect(getLocalYYYYMMDD(walk))) {
         current++;
         walk.setDate(walk.getDate() - 1);
       }
-    } else if (isYestPerfect) {
+    } else if (isDayPerfect(yesterdayFormatted)) {
       current = 1;
       walk.setDate(checkDate.getDate() - 2);
-      while (habits.every(h => isFullyCompleted(h, getLocalYYYYMMDD(walk)))) {
+      while (isDayPerfect(getLocalYYYYMMDD(walk))) {
         current++;
         walk.setDate(walk.getDate() - 1);
       }
@@ -81,7 +93,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const walkForward = new Date(oldestDate);
     while (walkForward <= checkDate) {
       const dateStr = getLocalYYYYMMDD(walkForward);
-      const isPerfect = habits.every(h => isFullyCompleted(h, dateStr));
+      const isPerfect = isDayPerfect(dateStr);
       if (isPerfect) {
         running++;
         if (running > max) max = running;
@@ -285,7 +297,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         <section style={styles.todayProgressContainer} className="glass-panel">
           <h3 style={styles.todayProgressTitle}>Today's Progress</h3>
           <div style={styles.todayProgressRow}>
-            {habits.map((habit) => {
+            {habits.filter(h => isHabitActiveOnDate(h, todayStr)).map((habit) => {
               const dayStamps = habit.stamps[todayStr] || Array(habit.frequency).fill(false);
               const completedCount = dayStamps.filter(Boolean).length;
               const isDone = completedCount === habit.frequency;
@@ -418,7 +430,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                       </div>
 
                       <div className="weekly-planner-habit-list">
-                        {habits.map((habit) => {
+                        {habits.filter(h => isHabitActiveOnDate(h, dateStr)).map((habit) => {
                           const dayStamps = habit.stamps[dateStr] || Array(habit.frequency).fill(false);
 
                           return (
@@ -530,7 +542,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
                         {/* List/wrap of selected stamp symbols inline wrapping flow */}
                         <div style={styles.monthlyGlobalCellStampsWrapper}>
-                          {habits.flatMap((habit) => {
+                          {habits.filter(h => isHabitActiveOnDate(h, dateStr)).flatMap((habit) => {
                             const dayStamps = habit.stamps[dateStr] || Array(habit.frequency).fill(false);
                             return Array.from({ length: habit.frequency }).map((_, dotIdx) => {
                               const isStamped = !!dayStamps[dotIdx];
@@ -650,6 +662,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     }
 
                                     const dateStr = getLocalYYYYMMDD(day);
+                                    const active = isHabitActiveOnDate(habit, dateStr);
                                     const dayStamps = habit.stamps[dateStr] || [];
                                     const completedCount = dayStamps.filter(Boolean).length;
                                     
@@ -665,19 +678,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     return (
                                       <div
                                         key={rowIdx}
-                                        onClick={() => setSelectedDate({ date: day, dateStr })}
+                                        onClick={active ? () => setSelectedDate({ date: day, dateStr }) : undefined}
                                         className="tooltip-trigger"
                                         style={{
                                           ...styles.cell,
-                                          backgroundColor: completedCount > 0 ? `var(--theme-color)` : 'rgba(255,255,255,0.03)',
-                                          opacity: completedCount > 0 ? cellOpacity : undefined,
-                                          border: isCellToday ? '1px solid var(--text-primary)' : '1px solid var(--border-color)',
-                                          cursor: 'pointer'
+                                          backgroundColor: !active ? 'rgba(0,0,0,0.05)' : (completedCount > 0 ? `var(--theme-color)` : 'rgba(255,255,255,0.03)'),
+                                          opacity: !active ? 0.15 : (completedCount > 0 ? cellOpacity : undefined),
+                                          border: isCellToday ? '1px solid var(--text-primary)' : (!active ? 'none' : '1px solid var(--border-color)'),
+                                          cursor: active ? 'pointer' : 'default'
                                         }}
                                       >
                                         <div className="tooltip">
                                           <div style={{fontWeight: 600}}>{day.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                                          <div>Completed: {completedCount} / {habit.frequency} times</div>
+                                          {active ? (
+                                            <div>Completed: {completedCount} / {habit.frequency} times</div>
+                                          ) : (
+                                            <div style={{color: 'var(--text-muted)'}}>Not scheduled</div>
+                                          )}
                                         </div>
                                       </div>
                                     );

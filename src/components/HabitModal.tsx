@@ -176,20 +176,42 @@ export const HabitModal: React.FC<HabitModalProps> = ({
   const [frequency, setFrequency] = useState(1);
   const [color, setColor] = useState<Habit['color']>('blue');
   const [stampIcon, setStampIcon] = useState<Habit['stampIcon']>('check');
+  const [limitedPeriod, setLimitedPeriod] = useState(false);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  const getTodayStr = (offsetDays = 0) => {
+    const d = new Date();
+    if (offsetDays !== 0) {
+      d.setDate(d.getDate() + offsetDays);
+    }
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
 
   useEffect(() => {
+    const todayVal = getTodayStr(0);
+    const weekLaterVal = getTodayStr(7);
     if (habitToEdit) {
       setName(habitToEdit.name);
       setDescription(habitToEdit.description);
       setFrequency(habitToEdit.frequency);
       setColor(habitToEdit.color);
       setStampIcon(habitToEdit.stampIcon);
+      setLimitedPeriod(habitToEdit.limitedPeriod || false);
+      setStartDate(habitToEdit.startDate || todayVal);
+      setEndDate(habitToEdit.endDate || weekLaterVal);
     } else {
       setName('');
       setDescription('');
       setFrequency(1);
       setColor('blue');
       setStampIcon('check');
+      setLimitedPeriod(false);
+      setStartDate(todayVal);
+      setEndDate(weekLaterVal);
     }
   }, [habitToEdit, isOpen]);
 
@@ -198,12 +220,21 @@ export const HabitModal: React.FC<HabitModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+
+    if (limitedPeriod && startDate > endDate) {
+      alert('Start date cannot be after end date.');
+      return;
+    }
+
     onSave({
       name: name.trim(),
       description: description.trim(),
       frequency,
       color,
-      stampIcon
+      stampIcon,
+      limitedPeriod,
+      startDate: limitedPeriod ? startDate : undefined,
+      endDate: limitedPeriod ? endDate : undefined
     });
   };
 
@@ -267,6 +298,44 @@ export const HabitModal: React.FC<HabitModalProps> = ({
               ))}
             </div>
           </div>
+
+          <div style={styles.fieldGroup}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <input
+                id="limited-period-checkbox"
+                type="checkbox"
+                checked={limitedPeriod}
+                onChange={(e) => setLimitedPeriod(e.target.checked)}
+                style={{ width: '18px', height: '18px', cursor: 'pointer' }}
+              />
+              <label htmlFor="limited-period-checkbox" style={{ ...styles.label, textTransform: 'none', margin: 0, cursor: 'pointer' }}>
+                Set tracking period (e.g. temporary medication)
+              </label>
+            </div>
+          </div>
+
+          {limitedPeriod && (
+            <div style={{ display: 'flex', gap: '16px' }}>
+              <div style={{ ...styles.fieldGroup, flex: 1 }}>
+                <label style={styles.label}>Start Date</label>
+                <input
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                />
+              </div>
+              <div style={{ ...styles.fieldGroup, flex: 1 }}>
+                <label style={styles.label}>End Date</label>
+                <input
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+          )}
 
           <div style={styles.fieldGroup}>
             <label style={styles.label}>Habit Color Theme</label>

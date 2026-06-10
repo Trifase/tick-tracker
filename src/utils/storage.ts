@@ -7,6 +7,9 @@ export interface Habit {
   stampIcon: 'check' | 'star' | 'heart' | 'flame' | 'smile' | 'sun' | 'moon' | 'book' | 'coffee' | 'dumbbell' | 'music' | 'pencil' | 'check-double' | 'compass' | 'cloud' | 'droplet' | 'leaf' | 'apple' | 'run' | 'bicycle' | 'brain' | 'clock' | 'lightbulb' | 'trophy' | 'gift' | 'key' | 'target' | 'tree' | 'shield' | 'sparkles';
   stamps: { [dateStr: string]: boolean[] }; // key: YYYY-MM-DD, value: array of boolean of size 'frequency'
   createdAt: string;
+  limitedPeriod?: boolean;
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
 }
 
 const STORAGE_KEY = 'tick_tracker_habits';

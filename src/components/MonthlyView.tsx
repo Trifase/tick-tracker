@@ -130,6 +130,8 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
             
             const notesMap = (habit as any).notes || {};
             const noteText = notesMap[dateStr] || '';
+            const isActive = !habit.limitedPeriod || 
+              (!!habit.startDate && !!habit.endDate && dateStr >= habit.startDate && dateStr <= habit.endDate);
 
             return (
               <div
@@ -137,7 +139,7 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
                 className="tooltip-trigger"
                 style={{
                   ...styles.dayCell,
-                  opacity: cell.isCurrentMonth ? 1 : 0.35,
+                  opacity: !isActive ? 0.15 : (cell.isCurrentMonth ? 1 : 0.35),
                   backgroundColor: isTodayVal ? 'var(--bg-today-cell-active)' : 'transparent',
                   border: isTodayVal ? '1px solid var(--border-focus)' : '1px solid var(--border-color)',
                   boxShadow: isTodayVal ? 'inset 0 0 10px rgba(255, 255, 255, 0.02)' : undefined
@@ -175,9 +177,11 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
                           width: habit.frequency === 1 ? '24px' : habit.frequency === 2 ? '20px' : '16px',
                           height: habit.frequency === 1 ? '24px' : habit.frequency === 2 ? '20px' : '16px',
                           borderRadius: habit.frequency === 3 ? '4px' : '6px',
-                          borderWidth: '1px'
+                          borderWidth: '1px',
+                          cursor: isActive ? 'pointer' : 'default',
+                          pointerEvents: isActive ? 'auto' : 'none'
                         } as React.CSSProperties}
-                        onClick={() => handleStampClick(dateStr, stampIdx, isStamped)}
+                        onClick={isActive ? () => handleStampClick(dateStr, stampIdx, isStamped) : undefined}
                       >
                         <div className="stamp-inner">
                           <svg viewBox="0 0 24 24" className="stamp-svg" style={{width: '75%', height: '75%'}}>
@@ -193,8 +197,14 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
                 {/* Hover Tooltip detailing status + logs */}
                 <div className="tooltip">
                   <div style={{fontWeight: 600, marginBottom: '2px'}}>{cell.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>
-                  <div>Completions: {dayStamps.filter(Boolean).length} / {habit.frequency}</div>
-                  {noteText && <div style={{fontStyle: 'italic', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '4px', maxWidth: '200px', whiteSpace: 'normal', color: '#93c5fd'}}>Log: {noteText}</div>}
+                  {!isActive ? (
+                    <div>Not scheduled</div>
+                  ) : (
+                    <>
+                      <div>Completions: {dayStamps.filter(Boolean).length} / {habit.frequency}</div>
+                      {noteText && <div style={{fontStyle: 'italic', marginTop: '4px', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '4px', maxWidth: '200px', whiteSpace: 'normal', color: '#93c5fd'}}>Log: {noteText}</div>}
+                    </>
+                  )}
                 </div>
               </div>
             );

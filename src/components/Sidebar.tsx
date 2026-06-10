@@ -20,8 +20,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onToggleTheme
 }) => {
   const [isOpenMobile, setIsOpenMobile] = useState(false);
+  const [isHistoryCollapsed, setIsHistoryCollapsed] = useState(true);
 
   const toggleMobileMenu = () => setIsOpenMobile(!isOpenMobile);
+
+  const getTodayStr = () => {
+    const d = new Date();
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const todayStr = getTodayStr();
+  const activeHabits = habits.filter(h => !h.limitedPeriod || !h.endDate || h.endDate >= todayStr);
+  const completedHabits = habits.filter(h => !!h.limitedPeriod && !!h.endDate && h.endDate < todayStr);
 
   const handleSelect = (id: string) => {
     setActiveId(id);
@@ -91,11 +104,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           <div style={styles.sectionHeader}>
             <span>My Habits</span>
-            <span style={styles.countBadge}>{habits.length}</span>
+            <span style={styles.countBadge}>{activeHabits.length}</span>
           </div>
 
-          <div style={styles.habitList}>
-            {habits.map((habit) => {
+          <div style={{ ...styles.habitList, flexGrow: activeHabits.length > 0 ? 1 : 0, minHeight: 'auto' }}>
+            {activeHabits.map((habit) => {
               const stats = calculateHabitStats(habit);
               const isActive = activeId === habit.id;
 
@@ -132,10 +145,72 @@ export const Sidebar: React.FC<SidebarProps> = ({
               );
             })}
 
-            {habits.length === 0 && (
-              <div style={styles.emptyState}>No habits yet. Click below to add one!</div>
+            {activeHabits.length === 0 && (
+              <div style={styles.emptyState}>No active habits yet.</div>
             )}
           </div>
+
+          {completedHabits.length > 0 && (
+            <>
+              <div style={styles.separator} />
+              <div 
+                onClick={() => setIsHistoryCollapsed(!isHistoryCollapsed)} 
+                style={{ ...styles.sectionHeader, cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center', userSelect: 'none' }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <svg 
+                    viewBox="0 0 24 24" 
+                    width="12" 
+                    height="12" 
+                    fill="none" 
+                    stroke="currentColor" 
+                    strokeWidth="2.5"
+                    style={{ transform: isHistoryCollapsed ? 'rotate(-90deg)' : 'none', transition: 'transform 0.15s ease' }}
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                  <span>Completed / History</span>
+                </div>
+                <span style={styles.countBadge}>{completedHabits.length}</span>
+              </div>
+
+              {!isHistoryCollapsed && (
+                <div style={{ ...styles.habitList, flexGrow: 1, maxHeight: '200px' }}>
+                  {completedHabits.map((habit) => {
+                    const isActive = activeId === habit.id;
+
+                    return (
+                      <button
+                        key={habit.id}
+                        onClick={() => handleSelect(habit.id)}
+                        className={`habit-color-${habit.color}`}
+                        style={{
+                          ...styles.navItem,
+                          ...(isActive ? styles.navItemActive : {}),
+                          opacity: 0.65,
+                          borderLeft: isActive ? '3px solid var(--theme-color)' : '3px solid transparent',
+                          paddingLeft: isActive ? '13px' : '16px'
+                        }}
+                      >
+                        <span 
+                          style={{
+                            ...styles.colorIndicator,
+                            backgroundColor: 'var(--theme-color)',
+                            boxShadow: '0 0 8px var(--theme-glow)'
+                          }} 
+                        />
+                        <span style={{ ...styles.habitName, textDecoration: 'line-through' }}>{habit.name}</span>
+                        
+                        <span className="badge" style={{ padding: '2px 6px', fontSize: '0.7rem', color: '#10b981', border: '1px solid rgba(16, 185, 129, 0.25)', background: 'rgba(16, 185, 129, 0.1)' }}>
+                          Ended
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
         </nav>
         <div style={styles.footer}>
           <button onClick={onAddHabit} style={styles.addBtn}>
