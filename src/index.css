@@ -1,0 +1,715 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: #f8fafc;
+  background-color: #030712;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Color System */
+  --bg-main: #030712;
+  --bg-sidebar: #090d16;
+  --bg-card: rgba(17, 24, 39, 0.6);
+  --bg-card-hover: rgba(31, 41, 55, 0.7);
+  --border-color: rgba(255, 255, 255, 0.06);
+  --border-focus: rgba(255, 255, 255, 0.15);
+  
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  
+  --sidebar-width: 280px;
+  --sidebar-collapsed-width: 80px;
+
+  /* Neon HSLs */
+  --color-purple: 270, 85%, 65%;
+  --color-emerald: 150, 84%, 53%;
+  --color-amber: 35, 96%, 53%;
+  --color-rose: 342, 92%, 60%;
+  --color-blue: 217, 91%, 60%;
+  --color-cyan: 187, 92%, 53%;
+  --color-orange: 24, 95%, 55%;
+  --color-lime: 85, 85%, 50%;
+  --color-pink: 325, 90%, 60%;
+  --color-indigo: 245, 90%, 65%;
+  --color-teal: 170, 90%, 45%;
+
+  --glow-opacity: 0.15;
+
+  /* Theme Dependent Helpers */
+  --bg-today-active: rgba(30, 41, 59, 0.45);
+  --bg-today-cell-active: rgba(30, 41, 59, 0.2);
+  --bg-today-progress-card: rgba(255, 255, 255, 0.015);
+  --title-gradient: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+  --logo-gradient: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: radial-gradient(circle at 50% 0%, #111827 0%, #030712 100%);
+  background-attachment: fixed;
+}
+
+#root {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  position: relative;
+}
+
+/* Scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Base button and inputs */
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--text-primary);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 10px 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.05);
+}
+
+/* App Layout */
+.app-container {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex-grow: 1;
+  padding: 40px;
+  overflow-y: auto;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+  .main-content {
+    padding: 20px;
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+/* Habit Accent Utilities */
+.habit-color-purple { --theme-color: hsl(var(--color-purple)); --theme-glow: hsla(var(--color-purple), var(--glow-opacity)); }
+.habit-color-emerald { --theme-color: hsl(var(--color-emerald)); --theme-glow: hsla(var(--color-emerald), var(--glow-opacity)); }
+.habit-color-amber { --theme-color: hsl(var(--color-amber)); --theme-glow: hsla(var(--color-amber), var(--glow-opacity)); }
+.habit-color-rose { --theme-color: hsl(var(--color-rose)); --theme-glow: hsla(var(--color-rose), var(--glow-opacity)); }
+.habit-color-blue { --theme-color: hsl(var(--color-blue)); --theme-glow: hsla(var(--color-blue), var(--glow-opacity)); }
+.habit-color-cyan { --theme-color: hsl(var(--color-cyan)); --theme-glow: hsla(var(--color-cyan), var(--glow-opacity)); }
+.habit-color-orange { --theme-color: hsl(var(--color-orange)); --theme-glow: hsla(var(--color-orange), var(--glow-opacity)); }
+.habit-color-lime { --theme-color: hsl(var(--color-lime)); --theme-glow: hsla(var(--color-lime), var(--glow-opacity)); }
+.habit-color-pink { --theme-color: hsl(var(--color-pink)); --theme-glow: hsla(var(--color-pink), var(--glow-opacity)); }
+.habit-color-indigo { --theme-color: hsl(var(--color-indigo)); --theme-glow: hsla(var(--color-indigo), var(--glow-opacity)); }
+.habit-color-teal { --theme-color: hsl(var(--color-teal)); --theme-glow: hsla(var(--color-teal), var(--glow-opacity)); }
+
+/* Animations */
+@keyframes stamp-in {
+  0% {
+    transform: scale(3) rotate(-35deg);
+    opacity: 0;
+    filter: blur(4px);
+  }
+  45% {
+    transform: scale(0.9) rotate(8deg);
+    opacity: 0.9;
+    filter: none;
+  }
+  70% {
+    transform: scale(1.1) rotate(-4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(var(--stamp-rotation, 0deg));
+    opacity: 1;
+  }
+}
+
+@keyframes stamp-pop {
+  0% {
+    transform: scale(1) rotate(var(--stamp-rotation, 0deg));
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+@keyframes streak-flame {
+  0%, 100% { transform: translateY(0) scale(1); filter: drop-shadow(0 0 2px rgba(249, 115, 22, 0.4)); }
+  50% { transform: translateY(-3px) scale(1.05); filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.7)); }
+}
+
+@keyframes ripple-effect {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+
+/* Stamping Mechanic */
+.stamp-pad {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1.5px dashed rgba(255, 255, 255, 0.08);
+  aspect-ratio: 1;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.stamp-pad:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--theme-color, rgba(255, 255, 255, 0.2));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--theme-glow, rgba(255, 255, 255, 0.05));
+}
+
+.stamp-pad:active {
+  transform: scale(0.95);
+}
+
+.stamp-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Stamp SVG styling */
+.stamp-svg {
+  width: 75%;
+  height: 75%;
+  fill: var(--theme-color, #f8fafc);
+  opacity: 0;
+  transform: scale(0);
+  transition: opacity 0.1s;
+}
+
+.stamp-pad.stamped {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1.5px solid var(--theme-color);
+  box-shadow: inset 0 0 12px var(--theme-glow);
+}
+
+.stamp-pad.stamped .stamp-svg {
+  opacity: 1;
+  transform: scale(1) rotate(var(--stamp-rotation, 0deg));
+  animation: stamp-in 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
+}
+
+/* Ripple ring animation on stamp click */
+.stamp-ripple {
+  position: absolute;
+  border: 2px solid var(--theme-color);
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stamp-pad.stamped .stamp-ripple.active {
+  animation: ripple-effect 0.4s ease-out forwards;
+}
+
+/* Ghost stamp visual preview */
+.stamp-pad:not(.stamped):hover .stamp-svg {
+  opacity: 0.15;
+  transform: scale(0.75) rotate(-5deg);
+}
+
+/* Badges and tags */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.badge-streak {
+  background: rgba(249, 115, 22, 0.1);
+  border: 1px solid rgba(249, 115, 22, 0.25);
+  color: #fdba74;
+}
+
+.badge-streak svg {
+  animation: streak-flame 1.5s ease-in-out infinite;
+  fill: #f97316;
+}
+
+/* Tooltip popup for yearly graph */
+.tooltip-trigger {
+  position: relative;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: 125%;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 100;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tooltip-trigger:hover .tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Custom view tabs */
+.view-tabs {
+  display: flex;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--border-color);
+  padding: 4px;
+  border-radius: 10px;
+  align-self: flex-start;
+}
+
+.tab-btn {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.tab-btn:hover {
+  color: var(--text-primary);
+}
+
+.tab-btn.active {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Delete App.css styling to prevent overlaps */
+
+/* Read-only stamp indicator for Dashboard Today's Progress */
+.today-stamps-bar {
+  display: flex;
+  gap: 8px;
+}
+
+.today-stamp-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  opacity: 0.2;
+  filter: grayscale(1);
+  transition: all 0.2s ease;
+}
+
+.today-stamp-dot.stamped {
+  background: var(--theme-color);
+  border-color: var(--theme-color);
+  box-shadow: 0 0 10px var(--theme-glow);
+  opacity: 1;
+  filter: none;
+}
+
+.today-stamp-dot svg {
+  width: 60%;
+  height: 60%;
+  fill: #000000;
+}
+
+.today-stamp-dot.stamped svg {
+  fill: #000000;
+}
+
+.today-stamp-dot.unstamped svg {
+  fill: var(--text-muted);
+}
+
+/* Weekly Card-based planner styles */
+.weekly-planner-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+
+.weekly-planner-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.weekly-planner-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 250px;
+}
+
+.weekly-planner-habit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.weekly-planner-habit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekly-planner-habit-header {
+  font-size: 0.82rem;
+  fontWeight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weekly-planner-pads {
+  display: flex;
+  gap: 6px;
+}
+
+/* Monthly Global Cell styling */
+.monthly-global-cell-habits {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  margin-top: 4px;
+  overflow-y: auto;
+  max-height: 52px;
+}
+
+.monthly-global-habit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+  padding: 2px 4px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  gap: 4px;
+}
+
+.monthly-global-habit-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-grow: 1;
+}
+
+.monthly-global-dots {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.monthly-global-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.monthly-global-dot.stamped {
+  background: var(--theme-color);
+  box-shadow: 0 0 4px var(--theme-glow);
+}
+
+/* Global Popover modal styles */
+.global-popover-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  zIndex: 1000;
+}
+
+.global-popover-card {
+  width: 90%;
+  max-width: 500px;
+  max-height: 85vh;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.global-popover-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.global-popover-item {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 14px;
+}
+
+.global-popover-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.global-popover-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.global-popover-item-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.global-popover-item-pads {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.global-popover-note-input {
+  width: 100%;
+  font-size: 0.8rem;
+  padding: 6px 10px;
+}
+
+/* Media Queries for new styles */
+@media (max-width: 1200px) {
+  .weekly-planner-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+}
+@media (max-width: 768px) {
+  .weekly-planner-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}
+@media (max-width: 480px) {
+  .weekly-planner-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Light Theme Styling Overrides */
+.light-theme {
+  color-scheme: light;
+  color: #1e293b;
+  background-color: #f8fafc;
+
+  --bg-main: #f8fafc;
+  --bg-sidebar: #f1f5f9;
+  --bg-card: rgba(255, 255, 255, 0.7);
+  --bg-card-hover: rgba(255, 255, 255, 0.85);
+  --border-color: rgba(0, 0, 0, 0.08);
+  --border-focus: rgba(0, 0, 0, 0.18);
+  
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --glow-opacity: 0.25;
+
+  --bg-today-active: rgba(59, 130, 246, 0.06);
+  --bg-today-cell-active: rgba(59, 130, 246, 0.03);
+  --bg-today-progress-card: rgba(0, 0, 0, 0.02);
+  --title-gradient: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+  --logo-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  --progress-bg: rgba(0, 0, 0, 0.05);
+  --tabs-bg: rgba(0, 0, 0, 0.05);
+}
+
+.light-theme body {
+  background: radial-gradient(circle at 50% 0%, #f8fafc 0%, #e2e8f0 100%) !important;
+  color: #1e293b;
+}
+
+.light-theme ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.light-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.light-theme .glass-panel {
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+}
+
+.light-theme input, .light-theme select, .light-theme textarea {
+  background: rgba(255, 255, 255, 0.7);
+  color: #0f172a;
+}
+
+.light-theme input:focus, .light-theme select:focus, .light-theme textarea:focus {
+  border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.03);
+}
+
+.light-theme .stamp-pad {
+  background: rgba(0, 0, 0, 0.02);
+  border-color: rgba(0, 0, 0, 0.08);
+}
+
+.light-theme .stamp-pad:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.light-theme .stamp-pad.stamped {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: var(--theme-color);
+  box-shadow: inset 0 0 10px var(--theme-glow), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.light-theme .stamp-pad.stamped svg {
+  fill: var(--theme-color) !important;
+  opacity: 1 !important;
+}
+
+.light-theme .today-stamp-dot {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.06);
+}
+
+.light-theme .today-stamp-dot.stamped {
+  background: var(--theme-color);
+  border-color: var(--theme-color);
+}
+
+.light-theme .today-stamp-dot svg {
+  fill: #ffffff !important;
+}
+
+.light-theme .today-stamp-dot.stamped svg {
+  fill: #ffffff !important;
+}
+
+.light-theme .today-stamp-dot.unstamped svg {
+  fill: var(--text-muted);
+}
+
+.light-theme .tab-btn.active {
+  background: rgba(0, 0, 0, 0.05);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.light-theme .global-popover-overlay {
+  background-color: rgba(15, 23, 42, 0.45);
+}
+
+.light-theme .tooltip {
+  background: #ffffff;
+  border-color: rgba(0, 0, 0, 0.1);
+  color: #0f172a;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
