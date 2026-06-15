@@ -19,6 +19,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>('monthly');
   const [selectedDate, setSelectedDate] = useState<{ date: Date; dateStr: string } | null>(null);
+  const [globalTooltip, setGlobalTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
 
   // Navigation anchors
   const [weeklyAnchor, setWeeklyAnchor] = useState(new Date());
@@ -554,7 +555,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                   key={`${habit.id}-${dotIdx}`}
                                   id={stampId}
                                   className={`stamp-pad ${isStamped ? 'stamped' : ''} habit-color-${habit.color}`}
-                                  title={habit.name}
                                   style={{
                                     '--stamp-rotation': `${rotation}deg`,
                                     width: '20px',
@@ -565,8 +565,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                   } as React.CSSProperties}
                                   onClick={(e) => {
                                     e.stopPropagation();
+                                    setGlobalTooltip(null);
                                     handleStampClick(habit.id, dateStr, dotIdx, isStamped, 'monthly');
                                   }}
+                                  onMouseEnter={(e) => {
+                                    const rect = e.currentTarget.getBoundingClientRect();
+                                    setGlobalTooltip({
+                                      text: habit.name,
+                                      x: rect.left + window.scrollX + rect.width / 2,
+                                      y: rect.top + window.scrollY - 8
+                                    });
+                                  }}
+                                  onMouseLeave={() => setGlobalTooltip(null)}
                                 >
                                   <div className="stamp-inner">
                                     <svg viewBox="0 0 24 24" className="stamp-svg" style={{ width: '75%', height: '75%' }}>
@@ -823,6 +833,18 @@ export const Dashboard: React.FC<DashboardProps> = ({
               })}
             </div>
           </div>
+        </div>
+      )}
+
+      {globalTooltip && (
+        <div
+          className="global-hover-tooltip"
+          style={{
+            left: `${globalTooltip.x}px`,
+            top: `${globalTooltip.y}px`,
+          }}
+        >
+          {globalTooltip.text}
         </div>
       )}
 
