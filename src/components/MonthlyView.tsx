@@ -33,13 +33,14 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
     const lastDayOfMonth = new Date(year, month + 1, 0);
     
     const startDayOfWeek = firstDayOfMonth.getDay(); // 0 is Sunday, 1 is Monday...
+    const adjStartDay = startDayOfWeek === 0 ? 6 : startDayOfWeek - 1;
     const totalDays = lastDayOfMonth.getDate();
     
     const daysArray: Array<{ date: Date; isCurrentMonth: boolean }> = [];
     
     // Previous month's trailing days
     const prevMonthLastDay = new Date(year, month, 0).getDate();
-    for (let i = startDayOfWeek - 1; i >= 0; i--) {
+    for (let i = adjStartDay - 1; i >= 0; i--) {
       daysArray.push({
         date: new Date(year, month - 1, prevMonthLastDay - i),
         isCurrentMonth: false
@@ -67,7 +68,7 @@ export const MonthlyView: React.FC<MonthlyViewProps> = ({
   };
 
   const calendarDays = getCalendarDays();
-  const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const todayStr = getLocalYYYYMMDD(new Date());
 
   const handleStampClick = (dateStr: string, idx: number, isCurrentlyStamped: boolean) => {
