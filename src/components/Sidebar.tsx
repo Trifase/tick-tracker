@@ -9,6 +9,7 @@ interface SidebarProps {
   onAddHabit: () => void;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
+  onOpenBackup: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -17,7 +18,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActiveId,
   onAddHabit,
   theme,
-  onToggleTheme
+  onToggleTheme,
+  onOpenBackup
 }) => {
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [isHistoryCollapsed, setIsHistoryCollapsed] = useState(true);
@@ -219,6 +221,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
               <line x1="5" y1="12" x2="19" y2="12"></line>
             </svg>
             Add Habit
+          </button>
+          <button onClick={onOpenBackup} style={styles.themeToggleBtn} title="Backup & Restore Data">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{marginRight: '8px'}}>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            Backup & Restore
           </button>
           <button onClick={onToggleTheme} style={styles.themeToggleBtn} title={`Switch to ${theme === 'light' ? 'Dark' : 'Light'} Mode`}>
             {theme === 'light' ? (

@@ -4,6 +4,7 @@ import { Dashboard } from './components/Dashboard';
 import { HabitDetail } from './components/HabitDetail';
 import { HabitModal } from './components/HabitModal';
 import { ConfirmDialog } from './components/ConfirmDialog';
+import { BackupModal } from './components/BackupModal';
 import type { Habit } from './utils/storage';
 import {
   getHabits,
@@ -29,6 +30,8 @@ function App() {
   
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [habitToDelete, setHabitToDelete] = useState<string | null>(null);
+  
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
 
   // Sync theme to DOM class and localStorage
   useEffect(() => {
@@ -115,6 +118,7 @@ function App() {
         onAddHabit={handleOpenAddModal}
         theme={theme}
         onToggleTheme={() => setTheme(prev => prev === 'light' ? 'dark' : 'light')}
+        onOpenBackup={() => setIsBackupOpen(true)}
       />
 
       {/* Main View Area */}
@@ -158,6 +162,14 @@ function App() {
         message="Are you sure you want to delete this habit? All recorded stamps and streaks will be permanently erased. This action cannot be undone."
         onConfirm={handleDeleteHabit}
         onCancel={() => setIsConfirmOpen(false)}
+      />
+
+      {/* Backup and Restore Modal Overlay */}
+      <BackupModal
+        isOpen={isBackupOpen}
+        onClose={() => setIsBackupOpen(false)}
+        habits={habits}
+        onImportComplete={() => setHabits(getHabits())}
       />
     </div>
   );

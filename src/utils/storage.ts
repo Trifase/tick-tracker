@@ -10,6 +10,7 @@ export interface Habit {
   limitedPeriod?: boolean;
   startDate?: string; // YYYY-MM-DD
   endDate?: string; // YYYY-MM-DD
+  notes?: { [dateStr: string]: string };
 }
 
 const STORAGE_KEY = 'tick_tracker_habits';
@@ -134,6 +135,78 @@ export function setAllStampsForDay(habitId: string, dateStr: string, isDone: boo
   habits[index] = { ...habit };
   saveHabits(habits);
   return habit;
+}
+
+export function mergeImportedHabits(importedHabits: Habit[]): Habit[] {
+  const existingHabits = getHabits();
+  const updatedHabits = [...existingHabits];
+
+  importedHabits.forEach(imported => {
+    const matchIdx = updatedHabits.findIndex(h => h.id === imported.id);
+    if (matchIdx !== -1) {
+      const existing = updatedHabits[matchIdx];
+      const mergedStamps = { ...existing.stamps };
+      Object.entries(imported.stamps || {}).forEach(([dateStr, stampsArr]) => {
+        if (!mergedStamps[dateStr]) {
+          mergedStamps[dateStr] = stampsArr;
+        } else {
+          const len = Math.max(mergedStamps[dateStr].length, stampsArr.length);
+          const combined = [];
+          for (let i = 0; i < len; i++) {
+            combined.push(!!mergedStamps[dateStr][i] || !!stampsArr[i]);
+          }
+          mergedStamps[dateStr] = combined;
+        }
+      });
+
+      const mergedNotes = { ...existing.notes, ...imported.notes };
+
+      updatedHabits[matchIdx] = {
+        ...existing,
+        ...imported,
+        id: existing.id,
+        stamps: mergedStamps,
+        notes: mergedNotes
+      };
+    } else {
+      const nameMatchIdx = updatedHabits.findIndex(h => h.name.toLowerCase() === imported.name.toLowerCase());
+      if (nameMatchIdx !== -1) {
+        const existing = updatedHabits[nameMatchIdx];
+        const mergedStamps = { ...existing.stamps };
+        Object.entries(imported.stamps || {}).forEach(([dateStr, stampsArr]) => {
+          if (!mergedStamps[dateStr]) {
+            mergedStamps[dateStr] = stampsArr;
+          } else {
+            const len = Math.max(mergedStamps[dateStr].length, stampsArr.length);
+            const combined = [];
+            for (let i = 0; i < len; i++) {
+              combined.push(!!mergedStamps[dateStr][i] || !!stampsArr[i]);
+            }
+            mergedStamps[dateStr] = combined;
+          }
+        });
+        const mergedNotes = { ...existing.notes, ...imported.notes };
+        updatedHabits[nameMatchIdx] = {
+          ...existing,
+          ...imported,
+          id: existing.id,
+          stamps: mergedStamps,
+          notes: mergedNotes
+        };
+      } else {
+        updatedHabits.push({
+          ...imported,
+          id: imported.id || 'h_' + Math.random().toString(36).substr(2, 9),
+          createdAt: imported.createdAt || new Date().toISOString(),
+          stamps: imported.stamps || {},
+          notes: imported.notes || {}
+        });
+      }
+    }
+  });
+
+  saveHabits(updatedHabits);
+  return updatedHabits;
 }
 
 export function seedDataIfEmpty(): Habit[] {
