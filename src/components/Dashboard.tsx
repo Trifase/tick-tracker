@@ -7,6 +7,7 @@ import { ICONS } from './HabitModal';
 interface DashboardProps {
   habits: Habit[];
   onToggleStamp: (habitId: string, dateStr: string, stampIndex: number) => void;
+  onToggleAllStamps: (habitId: string, dateStr: string, isDone: boolean) => void;
   setActiveId: (id: string) => void;
 }
 
@@ -15,6 +16,7 @@ type DashboardTab = 'weekly' | 'monthly' | 'yearly';
 export const Dashboard: React.FC<DashboardProps> = ({
   habits,
   onToggleStamp,
+  onToggleAllStamps,
   setActiveId
 }) => {
   const [activeTab, setActiveTab] = useState<DashboardTab>('monthly');
@@ -311,10 +313,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   style={{
                     ...styles.todayProgressCard,
                     borderColor: isDone ? 'var(--theme-color)' : 'var(--border-color)',
-                    boxShadow: isDone ? '0 0 10px var(--theme-glow)' : 'none'
+                    boxShadow: isDone ? '0 0 10px var(--theme-glow)' : 'none',
+                    cursor: 'pointer'
                   }}
+                  onClick={() => {
+                    playStampSound(!isDone);
+                    onToggleAllStamps(habit.id, todayStr, !isDone);
+                  }}
+                  title="Click to toggle completion for today"
                 >
-                  <span style={styles.todayProgressHabitName} onClick={() => setActiveId(habit.id)}>
+                  <span 
+                    style={styles.todayProgressHabitName}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveId(habit.id);
+                    }}
+                    title="Click to view details"
+                  >
                     {habit.name}
                   </span>
                   
@@ -521,17 +536,31 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     const dateStr = getLocalYYYYMMDD(cell.date);
                     const isCellToday = dateStr === todayStr;
 
+                    const activeHabitsOnDay = habits.filter(h => isHabitActiveOnDate(h, dateStr));
+                    const isPerfectDay = activeHabitsOnDay.length > 0 && activeHabitsOnDay.every(h => {
+                      const dayStamps = h.stamps[dateStr] || [];
+                      return dayStamps.filter(Boolean).length === h.frequency;
+                    });
+
                     return (
                       <div
                         key={idx}
                         onClick={() => setSelectedDate({ date: cell.date, dateStr })}
                         style={{
                           ...styles.monthlyGlobalCell,
+                          position: 'relative',
                           opacity: cell.isCurrentMonth ? 1 : 0.3,
                           borderColor: isCellToday ? 'var(--border-focus)' : 'var(--border-color)',
                           background: isCellToday ? 'var(--bg-today-cell-active)' : 'transparent',
                         }}
                       >
+                        {isPerfectDay && (
+                          <div style={styles.perfectDayRibbon} title="Perfect Day! All active habits completed.">
+                            <svg viewBox="0 0 24 24" width="9" height="9" fill="#ffffff" style={{ transform: 'rotate(15deg)', marginRight: '1px', marginTop: '1px' }}>
+                              <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+                            </svg>
+                          </div>
+                        )}
                         <div style={styles.monthlyCellNumHeader}>
                           <span style={{
                             color: isCellToday ? '#60a5fa' : 'var(--text-primary)',
@@ -1283,5 +1312,20 @@ const styles: { [key: string]: React.CSSProperties } = {
     alignItems: 'center',
     gap: '12px',
     color: 'var(--text-secondary)'
+  },
+  perfectDayRibbon: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: '26px',
+    height: '26px',
+    background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
+    clipPath: 'polygon(0 0, 100% 0, 100% 100%)',
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-end',
+    padding: '2px',
+    color: '#ffffff',
+    zIndex: 5
   }
 };

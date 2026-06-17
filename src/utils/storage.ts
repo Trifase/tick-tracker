@@ -117,6 +117,25 @@ export function toggleStamp(habitId: string, dateStr: string, stampIndex: number
   return habit;
 }
 
+export function setAllStampsForDay(habitId: string, dateStr: string, isDone: boolean): Habit {
+  const habits = getHabits();
+  const index = habits.findIndex(h => h.id === habitId);
+  if (index === -1) throw new Error('Habit not found');
+
+  const habit = habits[index];
+  const frequency = habit.frequency;
+
+  if (isDone) {
+    habit.stamps[dateStr] = Array(frequency).fill(true);
+  } else {
+    delete habit.stamps[dateStr];
+  }
+
+  habits[index] = { ...habit };
+  saveHabits(habits);
+  return habit;
+}
+
 export function seedDataIfEmpty(): Habit[] {
   const habits = getHabits();
   if (habits.length > 0) return habits;

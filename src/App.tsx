@@ -11,7 +11,8 @@ import {
   addHabit,
   updateHabit,
   deleteHabit,
-  toggleStamp
+  toggleStamp,
+  setAllStampsForDay
 } from './utils/storage';
 import './App.css';
 
@@ -51,6 +52,15 @@ function App() {
       setHabits(getHabits());
     } catch (err) {
       console.error('Failed to toggle stamp:', err);
+    }
+  };
+
+  const handleToggleAllStamps = (habitId: string, dateStr: string, isDone: boolean) => {
+    try {
+      setAllStampsForDay(habitId, dateStr, isDone);
+      setHabits(getHabits());
+    } catch (err) {
+      console.error('Failed to toggle all stamps:', err);
     }
   };
 
@@ -113,6 +123,7 @@ function App() {
           <Dashboard
             habits={habits}
             onToggleStamp={handleToggleStamp}
+            onToggleAllStamps={handleToggleAllStamps}
             setActiveId={setActiveId}
           />
         ) : activeHabit ? (
