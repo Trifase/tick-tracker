@@ -784,82 +784,72 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </svg>
               </button>
             </div>            <div className="global-popover-list">
-              {habits.map((habit) => {
-                const dayStamps = habit.stamps[selectedDate.dateStr] || Array(habit.frequency).fill(false);
-                const stats = calculateHabitStats(habit);
-                const isActive = isHabitActiveOnDate(habit, selectedDate.dateStr);
+              {habits.filter((habit) => isHabitActiveOnDate(habit, selectedDate.dateStr)).length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '32px 16px', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                  No active habits scheduled for this day.
+                </div>
+              ) : (
+                habits
+                  .filter((habit) => isHabitActiveOnDate(habit, selectedDate.dateStr))
+                  .map((habit) => {
+                    const dayStamps = habit.stamps[selectedDate.dateStr] || Array(habit.frequency).fill(false);
+                    const stats = calculateHabitStats(habit);
 
-                return (
-                  <div 
-                    key={habit.id} 
-                    className={`global-popover-item habit-color-${habit.color}`}
-                    style={!isActive ? { opacity: 0.5 } : undefined}
-                  >
-                    <div className="global-popover-item-header">
-                      <div>
-                        <span 
-                          className="global-popover-item-title" 
-                          style={{ 
-                            color: !isActive ? 'var(--text-muted)' : 'var(--theme-color)',
-                            textDecoration: !isActive ? 'line-through' : undefined 
-                          }}
-                        >
-                          {habit.name}
-                        </span>
-                        <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
-                          Goal: {habit.frequency} times a day
-                        </div>
-                      </div>
-                      
-                      {!isActive ? (
-                        <div className="badge" style={{ padding: '2px 6px', fontSize: '0.7rem', color: 'var(--text-muted)', border: '1px solid var(--border-color)', background: 'rgba(255, 255, 255, 0.05)' }}>
-                          Not scheduled
-                        </div>
-                      ) : stats.currentStreak > 0 && (
-                        <div className="badge badge-streak" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
-                          <svg viewBox="0 0 24 24" width="10" height="10">
-                            <path d="M13.5 2C13.5 2 12 4.5 10.5 6c-1.5 1.5-2.5 3.5-2.5 5.5C8 16 11.5 19.5 16 19.5c4.5 0 7.5-3.5 7.5-7.5 0-3-1.5-5.5-3.5-7-1.5 1.5-2.5 3-2.5 5.5 0 2-1 3.5-3 3.5s-2-2-2-3c0-3.5 2.5-6.5 2.5-9z"/>
-                          </svg>
-                          <span>{stats.currentStreak}d</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="global-popover-item-pads">
-                      {Array.from({ length: habit.frequency }).map((_, idx) => {
-                        const isStamped = !!dayStamps[idx];
-                        const stampId = `popover-stamp-${habit.id}-${selectedDate.dateStr}-${idx}`;
-                        const rotation = (habit.id.charCodeAt(0) + idx * 11 + selectedDate.date.getDate()) % 20 - 10;
-
-                        return (
-                          <div
-                            key={idx}
-                            id={stampId}
-                            className={`stamp-pad ${isStamped ? 'stamped' : ''}`}
-                            style={{
-                              '--stamp-rotation': `${rotation}deg`,
-                              width: '36px',
-                              height: '36px',
-                              borderRadius: '8px',
-                              opacity: isActive ? undefined : 0.05,
-                              cursor: isActive ? 'pointer' : 'default',
-                              pointerEvents: isActive ? 'auto' : 'none'
-                            } as React.CSSProperties}
-                            onClick={isActive ? () => handleStampClick(habit.id, selectedDate.dateStr, idx, isStamped, 'popover') : undefined}
-                          >
-                            <div className="stamp-inner">
-                              <svg viewBox="0 0 24 24" className="stamp-svg" style={{ width: '70%', height: '70%' }}>
-                                {getStampIconSVG(habit.stampIcon)}
-                              </svg>
-                              <div id={`ripple-${stampId}`} className="stamp-ripple" />
+                    return (
+                      <div key={habit.id} className={`global-popover-item habit-color-${habit.color}`}>
+                        <div className="global-popover-item-header">
+                          <div>
+                            <span className="global-popover-item-title" style={{ color: 'var(--theme-color)' }}>
+                              {habit.name}
+                            </span>
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                              Goal: {habit.frequency} times a day
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
+                          
+                          {stats.currentStreak > 0 && (
+                            <div className="badge badge-streak" style={{ padding: '2px 8px', fontSize: '0.7rem' }}>
+                              <svg viewBox="0 0 24 24" width="10" height="10">
+                                <path d="M13.5 2C13.5 2 12 4.5 10.5 6c-1.5 1.5-2.5 3.5-2.5 5.5C8 16 11.5 19.5 16 19.5c4.5 0 7.5-3.5 7.5-7.5 0-3-1.5-5.5-3.5-7-1.5 1.5-2.5 3-2.5 5.5 0 2-1 3.5-3 3.5s-2-2-2-3c0-3.5 2.5-6.5 2.5-9z"/>
+                              </svg>
+                              <span>{stats.currentStreak}d</span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="global-popover-item-pads">
+                          {Array.from({ length: habit.frequency }).map((_, idx) => {
+                            const isStamped = !!dayStamps[idx];
+                            const stampId = `popover-stamp-${habit.id}-${selectedDate.dateStr}-${idx}`;
+                            const rotation = (habit.id.charCodeAt(0) + idx * 11 + selectedDate.date.getDate()) % 20 - 10;
+
+                            return (
+                              <div
+                                key={idx}
+                                id={stampId}
+                                className={`stamp-pad ${isStamped ? 'stamped' : ''}`}
+                                style={{
+                                  '--stamp-rotation': `${rotation}deg`,
+                                  width: '36px',
+                                  height: '36px',
+                                  borderRadius: '8px'
+                                } as React.CSSProperties}
+                                onClick={() => handleStampClick(habit.id, selectedDate.dateStr, idx, isStamped, 'popover')}
+                              >
+                                <div className="stamp-inner">
+                                  <svg viewBox="0 0 24 24" className="stamp-svg" style={{ width: '70%', height: '70%' }}>
+                                    {getStampIconSVG(habit.stampIcon)}
+                                  </svg>
+                                  <div id={`ripple-${stampId}`} className="stamp-ripple" />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })
+              )}
             </div>
           </div>
         </div>

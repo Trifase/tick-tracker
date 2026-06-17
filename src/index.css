@@ -528,7 +528,7 @@ input:focus, select:focus, textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  zIndex: 1000;
+  z-index: 1000;
 }
 
 .global-popover-card {
