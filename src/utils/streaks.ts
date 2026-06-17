@@ -78,7 +78,20 @@ export function calculateHabitStats(habit: Habit): HabitStats {
 
   // 2. Calculate Max Streak
   const createdDate = new Date(habit.createdAt);
-  let startDate = new Date(Math.max(createdDate.getTime(), today.getTime() - 365 * 24 * 60 * 60 * 1000));
+  let earliestDate = createdDate;
+  
+  Object.entries(habit.stamps).forEach(([dateStr, arr]) => {
+    if (arr && arr.some(s => s === true)) {
+      const d = new Date(dateStr);
+      if (!isNaN(d.getTime())) {
+        if (d < earliestDate) {
+          earliestDate = d;
+        }
+      }
+    }
+  });
+
+  let startDate = new Date(Math.max(earliestDate.getTime(), today.getTime() - 365 * 24 * 60 * 60 * 1000));
   if (habit.limitedPeriod && habit.startDate) {
     const limitStart = new Date(habit.startDate);
     if (limitStart > startDate) {
@@ -129,7 +142,7 @@ export function calculateHabitStats(habit: Habit): HabitStats {
   });
 
   // Calculate expected stamps in the tracking window
-  let trackingStart = createdDate;
+  let trackingStart = earliestDate;
   if (habit.limitedPeriod && habit.startDate) {
     const habitStart = new Date(habit.startDate);
     if (habitStart > trackingStart) {
